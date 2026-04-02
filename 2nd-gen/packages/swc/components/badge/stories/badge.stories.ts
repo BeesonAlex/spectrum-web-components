@@ -73,6 +73,51 @@ argTypes.size = {
   },
 };
 
+argTypes.dot = {
+  ...argTypes.dot,
+  control: { type: 'boolean' },
+  table: {
+    category: 'attributes',
+    defaultValue: { summary: 'false' },
+  },
+};
+
+argTypes.count = {
+  ...argTypes.count,
+  control: { type: 'number' },
+  table: {
+    category: 'attributes',
+    defaultValue: { summary: '—' },
+  },
+};
+
+argTypes.countMax = {
+  ...argTypes.countMax,
+  control: { type: 'number' },
+  table: {
+    category: 'attributes',
+    defaultValue: { summary: '99' },
+  },
+};
+
+argTypes.dismissible = {
+  ...argTypes.dismissible,
+  control: { type: 'boolean' },
+  table: {
+    category: 'attributes',
+    defaultValue: { summary: 'false' },
+  },
+};
+
+argTypes.dismissLabel = {
+  ...argTypes.dismissLabel,
+  control: { type: 'text' },
+  table: {
+    category: 'attributes',
+    defaultValue: { summary: 'Dismiss' },
+  },
+};
+
 /**
  * Similar to [status lights](/docs/components-status-light--readme), they use color and text to convey status or category information.
  *
@@ -199,10 +244,12 @@ export const Overview: Story = {
  * 1. **Container** - Colored background with rounded corners
  * 2. **Label** - Text content describing the status or category (required)
  * 3. **Icon** (optional) - Visual indicator positioned before the label
+ * 4. **Dot** (optional) - Leading decorative status dot when `dot` is set; always pair with visible text or `aria-label`
+ * 5. **Dismiss** (optional) - Shown when `dismissible` is set; parent handles `swc-dismiss`
  *
  * ### Content
  *
- * - **Default slot**: Text content describing the status or category (required for accessibility)
+ * - **Default slot**: Text content describing the status or category (omit when using `count`; required for accessibility otherwise)
  * - **icon slot**: (optional) - Visual indicator positioned before the label
  */
 export const Anatomy: Story = {
@@ -214,8 +261,16 @@ export const Anatomy: Story = {
       'icon-slot': '✓',
       'default-slot': 'Icon and label',
     })}
+    ${template({ ...args, dot: true, 'default-slot': 'With status dot' })}
+    ${template({
+      ...args,
+      dismissible: true,
+      'default-slot': 'Dismissible',
+      'dismiss-label': 'Remove tag',
+    })}
   `,
   tags: ['anatomy'],
+  parameters: { flexLayout: true },
   args: {
     variant: 'informative',
     size: 'm',
@@ -386,6 +441,69 @@ export const Fixed: Story = {
   },
 };
 
+/**
+ * A leading **dot** gives a compact status cue. The dot is decorative (`aria-hidden`); meaning must come from the label text (or `aria-label` when there is no visible text).
+ */
+export const DotIndicator: Story = {
+  render: (args) => html`
+    ${template({
+      ...args,
+      dot: true,
+      variant: 'positive',
+      'default-slot': 'Live',
+    })}
+    ${template({
+      ...args,
+      dot: true,
+      variant: 'notice',
+      'default-slot': 'Away',
+    })}
+    ${template({
+      ...args,
+      dot: true,
+      variant: 'negative',
+      'default-slot': 'Offline',
+    })}
+  `,
+  parameters: { 'section-order': 7, flexLayout: true },
+  tags: ['options'],
+  args: {
+    size: 'm',
+  },
+};
+
+/**
+ * Use **`count`** for notification-style numeric badges. Values above **`count-max`** display as `{count-max}+`. When only a number is shown, set **`aria-label`** on the element (for example `aria-label="12 unread messages"`).
+ */
+export const NumericCounts: Story = {
+  render: (args) => html`
+    ${template({
+      ...args,
+      variant: 'negative',
+      count: 3,
+      'aria-label': '3 unread notifications',
+    })}
+    ${template({
+      ...args,
+      variant: 'informative',
+      count: 12,
+      'aria-label': '12 items in queue',
+    })}
+    ${template({
+      ...args,
+      variant: 'accent',
+      count: 150,
+      countMax: 99,
+      'aria-label': 'More than 99 new items',
+    })}
+  `,
+  parameters: { 'section-order': 8, flexLayout: true },
+  tags: ['options'],
+  args: {
+    size: 'm',
+  },
+};
+
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
@@ -411,6 +529,34 @@ export const TextWrapping: Story = {
     size: 'm',
   },
 };
+
+/**
+ * With **`dismissible`**, a control removes the badge from context; the component dispatches **`swc-dismiss`** (bubbles and composed) so the parent can hide or update state. Customize the control name with **`dismiss-label`**. For semantic variants, the inner container uses **`role="group"`** with an **`aria-label` of `Status`** so the dismiss action is grouped with the status text.
+ */
+export const Dismissible: Story = {
+  render: (args) => html`
+    ${template({
+      ...args,
+      variant: 'neutral',
+      dismissible: true,
+      'default-slot': 'Filter: Published',
+      'dismiss-label': 'Remove published filter',
+    })}
+    ${template({
+      ...args,
+      variant: 'informative',
+      dismissible: true,
+      'default-slot': 'Beta',
+      'dismiss-label': 'Dismiss beta label',
+    })}
+  `,
+  parameters: { flexLayout: true },
+  tags: ['behaviors'],
+  args: {
+    size: 'm',
+  },
+};
+
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
@@ -426,19 +572,24 @@ export const TextWrapping: Story = {
  * - Users with color vision deficiencies can understand badge meaning through text content
  * - High contrast mode is supported with appropriate color overrides
  *
- * #### Non-interactive element
+ * #### Roles and grouping
  *
- * - Badges have no interactive behavior and are not focusable
- * - Screen readers will announce the badge content as static text
- * - No keyboard interaction is required or expected
+ * - Default badges are static text; no `role` is applied on the inner container
+ * - **`dismissible`** badges use **`role="group"`** on the inner container with **`aria-label="Status"`** for semantic variants so the label and dismiss control are announced together
+ * - The status **dot** is **`aria-hidden`**; do not rely on it alone to convey state
+ *
+ * #### Dismiss control
+ *
+ * - The dismiss button is focusable, has a visible focus ring, and uses **`dismiss-label`** (or the default **`Dismiss`**) as its accessible name
  *
  * ### Best practices
  *
  * - Use semantic variants (`positive`, `negative`, `notice`, `informative`, `neutral`, `accent`) when the status has specific meaning
  * - Include clear, descriptive labels that explain the status without relying on color alone
  * - For icon-only badges, provide descriptive text in the default slot or use the `aria-label` attribute directly on the element
+ * - For **`count`**-only badges, always set a meaningful **`aria-label`** on `<swc-badge>`
  * - Ensure sufficient color contrast between the badge and its background
- * - Badges are not interactive elements - for interactive status indicators, consider using buttons, tags, or links instead
+ * - Plain (non-dismissible) badges are not interactive—for actionable status, use a button or link; **`dismissible`** adds a single interactive control for removal
  * - When using multiple badges together, ensure they're clearly associated with their related content
  * - Use consistent badge variants across your application for the same statuses
  * - Test with screen readers to verify badge content is announced in context

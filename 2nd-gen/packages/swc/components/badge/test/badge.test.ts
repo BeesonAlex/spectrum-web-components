@@ -32,8 +32,11 @@ import {
 import { meta } from '../stories/badge.stories.js';
 import {
   Anatomy,
+  Dismissible,
+  DotIndicator,
   Fixed,
   NonSemanticVariants,
+  NumericCounts,
   Outline,
   Overview,
   SemanticVariants,
@@ -97,6 +100,24 @@ export const PropertyMutationTest: Story = {
       badge.outline = true;
       await badge.updateComplete;
       expect(badge.hasAttribute('outline')).toBe(true);
+    });
+
+    await step('dot reflects to attribute after mutation', async () => {
+      badge.dot = true;
+      await badge.updateComplete;
+      expect(badge.hasAttribute('dot')).toBe(true);
+    });
+
+    await step('count reflects to attribute after mutation', async () => {
+      badge.count = 5;
+      await badge.updateComplete;
+      expect(badge.getAttribute('count')).toBe('5');
+    });
+
+    await step('dismissible reflects to attribute after mutation', async () => {
+      badge.dismissible = true;
+      await badge.updateComplete;
+      expect(badge.hasAttribute('dismissible')).toBe(true);
     });
   },
 };
@@ -306,5 +327,62 @@ export const OutlineNonSemanticWarningTest: Story = {
         expect(String(warnCalls[0]?.[1] || '')).toContain('outline');
       })
     );
+  },
+};
+
+export const DotIndicatorTest: Story = {
+  ...DotIndicator,
+  play: async ({ canvasElement, step }) => {
+    const badges = await getComponents<Badge>(canvasElement, 'swc-badge');
+
+    await step('renders dot indicator on each badge', async () => {
+      for (const badge of badges) {
+        await badge.updateComplete;
+        expect(badge.dot).toBe(true);
+        expect(badge.shadowRoot?.querySelector('.swc-Badge-dot')).toBeTruthy();
+      }
+    });
+  },
+};
+
+export const NumericCountsTest: Story = {
+  ...NumericCounts,
+  play: async ({ canvasElement, step }) => {
+    await step('renders count text and capped overflow', async () => {
+      const badges = await getComponents<Badge>(canvasElement, 'swc-badge');
+      const labels = badges.map((b) =>
+        b.shadowRoot?.querySelector('.swc-Badge-label')?.textContent?.trim()
+      );
+      expect(labels[0]).toBe('3');
+      expect(labels[1]).toBe('12');
+      expect(labels[2]).toBe('99+');
+    });
+  },
+};
+
+export const DismissibleTest: Story = {
+  ...Dismissible,
+  play: async ({ canvasElement, step }) => {
+    const badge = await getComponent<Badge>(canvasElement, 'swc-badge');
+
+    await step('inner group has role and aria-label for semantic variant', async () => {
+      await badge.updateComplete;
+      const inner = badge.shadowRoot?.querySelector('.swc-Badge');
+      expect(inner?.getAttribute('role')).toBe('group');
+      expect(inner?.getAttribute('aria-label')).toBe('Status');
+    });
+
+    await step('dispatches swc-dismiss when dismiss control is clicked', async () => {
+      let fired = false;
+      badge.addEventListener('swc-dismiss', () => {
+        fired = true;
+      });
+      const btn = badge.shadowRoot?.querySelector(
+        '.swc-Badge-dismiss'
+      ) as HTMLButtonElement;
+      expect(btn).toBeTruthy();
+      btn.click();
+      expect(fired).toBe(true);
+    });
   },
 };

@@ -1,0 +1,124 @@
+/*!
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+:host {
+  display: block;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.swc-Stepper {
+  display: flex;
+  flex-direction: row;
+  gap: token("component-edge-to-text-100");
+  align-items: flex-start;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.swc-Stepper--vertical {
+  flex-direction: column;
+}
+
+.swc-Stepper-step {
+  display: inline-flex;
+  flex-direction: column;
+  gap: token("text-to-visual-75");
+  align-items: center;
+  min-inline-size: 72px;
+}
+
+.swc-Stepper--vertical .swc-Stepper-step {
+  flex-direction: row;
+  justify-content: flex-start;
+  min-inline-size: auto;
+}
+
+.swc-Stepper-marker {
+  --_swc-stepper-marker-size: token("component-height-200");
+
+  display: grid;
+  place-items: center;
+  inline-size: var(--_swc-stepper-marker-size);
+  block-size: var(--_swc-stepper-marker-size);
+  font-size: token("font-size-75");
+  font-weight: token("medium-font-weight");
+  line-height: token("line-height-100");
+  color: token("gray-1000");
+  background: token("gray-200");
+  border: token("border-width-100") solid token("gray-500");
+  border-radius: 50%;
+}
+
+.swc-Stepper-step--complete .swc-Stepper-marker {
+  color: token("white");
+  background: token("positive-background-color-default");
+  border-color: token("positive-visual-color");
+}
+
+.swc-Stepper-step--current .swc-Stepper-marker {
+  color: token("white");
+  background: token("informative-background-color-default");
+  border-color: token("informative-visual-color");
+}
+
+.swc-Stepper-step-label {
+  max-inline-size: 16ch;
+  font-size: token("font-size-75");
+  line-height: token("line-height-100");
+  color: token("gray-900");
+  text-align: center;
+}
+
+.swc-Stepper--vertical .swc-Stepper-step-label {
+  text-align: start;
+}
+
+.swc-Stepper-connector {
+  inline-size: token("component-edge-to-text-200");
+  block-size: token("border-width-100");
+  margin-block-start: calc(token("component-height-200") / 2);
+  background: token("gray-400");
+}
+
+.swc-Stepper--vertical .swc-Stepper-connector {
+  inline-size: token("border-width-100");
+  block-size: token("component-edge-to-text-200");
+  margin-block-start: 0;
+  margin-inline-start: calc(token("component-height-200") / 2);
+}
+
+.swc-Stepper-step--complete .swc-Stepper-connector {
+  background: token("positive-visual-color");
+}
+
+@media (forced-colors: active) {
+  .swc-Stepper-marker {
+    color: CanvasText;
+    background: Canvas;
+    border-color: CanvasText;
+  }
+
+  .swc-Stepper-step--complete .swc-Stepper-marker,
+  .swc-Stepper-step--current .swc-Stepper-marker {
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .swc-Stepper-connector {
+    background: CanvasText;
+  }
+}

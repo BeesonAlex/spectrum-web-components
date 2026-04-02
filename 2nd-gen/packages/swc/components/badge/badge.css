@@ -64,6 +64,58 @@
   block-size: var(--swc-badge-icon-size, var(--_swc-badge-icon-size));
 }
 
+.swc-Badge-dot {
+  flex-shrink: 0;
+  inline-size: var(--swc-badge-dot-size, 6px);
+  block-size: var(--swc-badge-dot-size, 6px);
+  background-color: currentcolor;
+  border-radius: 50%;
+}
+
+:host([size="s"]) .swc-Badge-dot {
+  --swc-badge-dot-size: 5px;
+}
+
+:host([size="l"]) .swc-Badge-dot {
+  --swc-badge-dot-size: 7px;
+}
+
+:host([size="xl"]) .swc-Badge-dot {
+  --swc-badge-dot-size: 8px;
+}
+
+.swc-Badge-dismiss {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-content: center;
+  min-inline-size: token("component-height-75");
+  min-block-size: token("component-height-75");
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  line-height: token("line-height-100");
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: token("corner-radius-small-default");
+  cursor: pointer;
+}
+
+.swc-Badge-dismiss:focus-visible {
+  outline: token("focus-indicator-thickness") solid token("focus-indicator-color");
+  outline-offset: token("focus-indicator-gap");
+}
+
+.swc-Badge-dismiss-icon {
+  font-size: token("font-size-200");
+  font-weight: token("regular-font-weight");
+  line-height: token("line-height-100");
+}
+
+.swc-Badge--dismissible .swc-Badge-label:empty {
+  display: none;
+}
+
 :host([size="s"]) {
   --swc-badge-height: token("component-height-75");
   --swc-badge-corner-radius: token("corner-radius-medium-size-small");
@@ -361,4 +413,10 @@
 
 :host([outline][variant="notice"]) {
   --swc-badge-border-color: token("notice-visual-color");
+}
+
+@media (forced-colors: active) {
+  .swc-Badge-dismiss:focus-visible {
+    outline-color: CanvasText;
+  }
 }

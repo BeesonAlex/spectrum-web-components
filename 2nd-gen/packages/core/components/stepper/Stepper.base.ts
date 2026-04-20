@@ -15,8 +15,12 @@ import { property } from 'lit/decorators.js';
 import { SpectrumElement } from '@spectrum-web-components/core/element/index.js';
 
 import {
+  STEPPER_MARKER_SHAPES,
   STEPPER_ORIENTATIONS,
+  STEPPER_SIZES,
+  type StepperMarkerShape,
   type StepperOrientation,
+  type StepperSize,
   type StepperStepState,
 } from './Stepper.types.js';
 
@@ -38,6 +42,16 @@ export abstract class StepperBase extends SpectrumElement {
    * @internal
    */
   static readonly ORIENTATIONS: readonly string[] = STEPPER_ORIENTATIONS;
+
+  /**
+   * @internal
+   */
+  static readonly SIZES: readonly string[] = STEPPER_SIZES;
+
+  /**
+   * @internal
+   */
+  static readonly MARKER_SHAPES: readonly string[] = STEPPER_MARKER_SHAPES;
 
   /**
    * Total number of steps in the workflow.
@@ -106,6 +120,44 @@ export abstract class StepperBase extends SpectrumElement {
   }
 
   /**
+   * Visual density and marker scale for the stepper.
+   */
+  @property({ type: String, reflect: true })
+  public get size(): StepperSize {
+    return this._size;
+  }
+
+  public set size(value: StepperSize) {
+    const sizes = (this.constructor as typeof StepperBase).SIZES;
+    const normalized = sizes.includes(value) ? value : ('m' as const);
+    if (this._size === normalized) {
+      return;
+    }
+    const oldSize = this._size;
+    this._size = normalized;
+    this.requestUpdate('size', oldSize);
+  }
+
+  /**
+   * Marker shape for each step.
+   */
+  @property({ type: String, reflect: true, attribute: 'marker-shape' })
+  public get markerShape(): StepperMarkerShape {
+    return this._markerShape;
+  }
+
+  public set markerShape(value: StepperMarkerShape) {
+    const shapes = (this.constructor as typeof StepperBase).MARKER_SHAPES;
+    const normalized = shapes.includes(value) ? value : ('circle' as const);
+    if (this._markerShape === normalized) {
+      return;
+    }
+    const oldShape = this._markerShape;
+    this._markerShape = normalized;
+    this.requestUpdate('markerShape', oldShape);
+  }
+
+  /**
    * Accessible name for the workflow represented by the stepper.
    */
   @property({ type: String })
@@ -119,11 +171,33 @@ export abstract class StepperBase extends SpectrumElement {
   @property({ type: String, attribute: 'step-labels' })
   public stepLabels = '';
 
+  /**
+   * Hides visual step labels for compact display.
+   */
+  @property({ type: Boolean, reflect: true, attribute: 'hide-labels' })
+  public hideLabels = false;
+
+  /**
+   * Hides connector lines between steps.
+   */
+  @property({ type: Boolean, reflect: true, attribute: 'hide-connectors' })
+  public hideConnectors = false;
+
+  /**
+   * Symbol or short text shown for completed steps.
+   */
+  @property({ type: String, reflect: true, attribute: 'completed-icon' })
+  public completedIcon = '✓';
+
   private _totalSteps = 4;
 
   private _currentStep = 1;
 
   private _orientation: StepperOrientation = 'horizontal';
+
+  private _size: StepperSize = 'm';
+
+  private _markerShape: StepperMarkerShape = 'circle';
 
   // ──────────────────────
   // IMPLEMENTATION

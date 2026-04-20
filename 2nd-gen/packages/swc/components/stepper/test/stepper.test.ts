@@ -198,3 +198,55 @@ export const OrientationTest: Story = {
     );
   },
 };
+
+export const VisualCustomizationTest: Story = {
+  render: () => html`
+    <swc-stepper
+      label="Deployment flow"
+      total-steps="4"
+      current-step="3"
+      step-labels="Build|Test|Deploy|Monitor"
+      size="l"
+      marker-shape="square"
+      hide-labels
+      hide-connectors
+      completed-icon="done"
+    ></swc-stepper>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const stepper = await getComponent<Stepper>(canvasElement, 'swc-stepper');
+
+    await step('reflects marker-shape and size attributes', async () => {
+      expect(stepper.getAttribute('marker-shape')).toBe('square');
+      expect(stepper.getAttribute('size')).toBe('l');
+    });
+
+    await step(
+      'applies visual customization attributes and rendering behavior',
+      async () => {
+        const root = stepper.shadowRoot?.querySelector('.swc-Stepper');
+        expect(root?.classList.contains('swc-Stepper--sizeL')).toBe(true);
+        expect(root?.classList.contains('swc-Stepper--shapeSquare')).toBe(true);
+        expect(root?.classList.contains('swc-Stepper--hide-labels')).toBe(true);
+        expect(root?.classList.contains('swc-Stepper--hide-connectors')).toBe(
+          true
+        );
+
+        const completedMarker = stepper.shadowRoot?.querySelector(
+          '.swc-Stepper-step--complete .swc-Stepper-marker'
+        );
+        expect(completedMarker?.textContent?.trim()).toBe('done');
+
+        const labels = stepper.shadowRoot?.querySelectorAll(
+          '.swc-Stepper-step-label'
+        );
+        expect(labels?.length).toBe(0);
+
+        const connectors = stepper.shadowRoot?.querySelectorAll(
+          '.swc-Stepper-connector'
+        );
+        expect(connectors?.length).toBe(0);
+      }
+    );
+  },
+};

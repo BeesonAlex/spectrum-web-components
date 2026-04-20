@@ -19,7 +19,9 @@ import { Stepper } from '@adobe/spectrum-wc/stepper';
 import '@adobe/spectrum-wc/stepper';
 
 import {
+  STEPPER_MARKER_SHAPES,
   STEPPER_ORIENTATIONS,
+  STEPPER_SIZES,
   type StepperOrientation,
 } from '../../../../core/components/stepper/Stepper.types.js';
 
@@ -43,6 +45,33 @@ argTypes.orientation = {
   ...argTypes.orientation,
   control: { type: 'select' },
   options: Stepper.ORIENTATIONS,
+};
+
+argTypes.size = {
+  ...argTypes.size,
+  control: { type: 'select' },
+  options: Stepper.SIZES,
+};
+
+argTypes['marker-shape'] = {
+  ...argTypes['marker-shape'],
+  control: { type: 'select' },
+  options: Stepper.MARKER_SHAPES,
+};
+
+argTypes['hide-labels'] = {
+  ...argTypes['hide-labels'],
+  control: { type: 'boolean' },
+};
+
+argTypes['hide-connectors'] = {
+  ...argTypes['hide-connectors'],
+  control: { type: 'boolean' },
+};
+
+argTypes['completed-icon'] = {
+  ...argTypes['completed-icon'],
+  control: { type: 'text' },
 };
 
 /**
@@ -89,6 +118,11 @@ export const Playground: Story = {
     'total-steps': 4,
     'current-step': 2,
     orientation: 'horizontal',
+    size: 'm',
+    'marker-shape': 'circle',
+    'hide-labels': false,
+    'hide-connectors': false,
+    'completed-icon': '✓',
     'step-labels': 'Shipping|Billing|Review|Complete',
   },
   tags: ['autodocs', 'dev'],
@@ -104,6 +138,9 @@ export const Overview: Story = {
     'total-steps': 4,
     'current-step': 2,
     orientation: 'horizontal',
+    size: 'm',
+    'marker-shape': 'circle',
+    'completed-icon': '✓',
     'step-labels': 'Shipping|Billing|Review|Complete',
   },
   tags: ['overview'],
@@ -130,6 +167,7 @@ export const Anatomy: Story = {
   `,
   args: {
     label: 'Wizard progress',
+    size: 'm',
     'step-labels': 'Account|Profile|Preferences|Confirm',
   },
   tags: ['anatomy'],
@@ -155,6 +193,7 @@ export const Orientations: Story = {
   args: {
     'total-steps': 4,
     'current-step': 2,
+    size: 'm',
     'step-labels': 'Account|Profile|Preferences|Confirm',
   },
   parameters: {
@@ -189,6 +228,54 @@ export const StepCounts: Story = {
   tags: ['options'],
 };
 
+/**
+ * Size controls marker and typography scale for compact and spacious wizard layouts.
+ */
+export const Sizes: Story = {
+  render: (args) => html`
+    ${STEPPER_SIZES.map((size) =>
+      template({
+        ...args,
+        size,
+        label: `Size ${size.toUpperCase()}`,
+      })
+    )}
+  `,
+  args: {
+    'total-steps': 4,
+    'current-step': 2,
+    'step-labels': 'Account|Profile|Preferences|Confirm',
+  },
+  parameters: {
+    'section-order': 3,
+  },
+  tags: ['options'],
+};
+
+/**
+ * Marker shape can be switched between circular and pill styles to align with surrounding UI language.
+ */
+export const MarkerShapes: Story = {
+  render: (args) => html`
+    ${STEPPER_MARKER_SHAPES.map((markerShape) =>
+      template({
+        ...args,
+        'marker-shape': markerShape,
+        label: `${markerShape} markers`,
+      })
+    )}
+  `,
+  args: {
+    'total-steps': 4,
+    'current-step': 2,
+    'step-labels': 'Account|Profile|Preferences|Confirm',
+  },
+  parameters: {
+    'section-order': 4,
+  },
+  tags: ['options'],
+};
+
 // ──────────────────────────
 // STATES STORIES
 // ──────────────────────────
@@ -204,8 +291,23 @@ export const CurrentStepStates: Story = {
   `,
   args: {
     'total-steps': 4,
+    size: 'm',
     label: 'Signup progress',
     'step-labels': 'Account|Profile|Preferences|Done',
+  },
+  tags: ['states'],
+};
+
+/**
+ * Labels can be visually hidden to create compact steppers while preserving state and progression.
+ */
+export const HiddenLabels: Story = {
+  args: {
+    label: 'Compact checkout progress',
+    'total-steps': 4,
+    'current-step': 2,
+    'hide-labels': true,
+    'step-labels': 'Shipping|Billing|Review|Complete',
   },
   tags: ['states'],
 };
@@ -223,6 +325,36 @@ export const LabelFallbacks: Story = {
     'total-steps': 4,
     'current-step': 2,
     'step-labels': 'Source|Mapping',
+  },
+  tags: ['behaviors'],
+};
+
+/**
+ * Connector visibility and completed icon can be customized to match product-specific wizard visuals.
+ */
+export const VisualCustomization: Story = {
+  render: (args) => html`
+    ${template({
+      ...args,
+      label: 'No connectors',
+      'hide-connectors': true,
+      'completed-icon': '✓',
+    })}
+    ${template({
+      ...args,
+      label: 'Arrow complete icon',
+      'hide-connectors': false,
+      'completed-icon': '→',
+      'marker-shape': 'pill',
+    })}
+  `,
+  args: {
+    'total-steps': 4,
+    'current-step': 3,
+    'step-labels': 'Start|Profile|Review|Done',
+  },
+  parameters: {
+    flexLayout: true,
   },
   tags: ['behaviors'],
 };
@@ -255,6 +387,7 @@ export const Accessibility: Story = {
     label: 'Account setup wizard progress',
     'total-steps': 4,
     'current-step': 3,
+    size: 'm',
     'step-labels': 'Account|Profile|Security|Complete',
   },
   tags: ['a11y'],

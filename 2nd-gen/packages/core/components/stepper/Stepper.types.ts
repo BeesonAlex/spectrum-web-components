@@ -15,6 +15,20 @@ export const STEPPER_ORIENTATIONS = [
   'vertical',
 ] as const satisfies readonly string[];
 
+export const STEPPER_SIZES = [
+  's',
+  'm',
+  'l',
+] as const satisfies readonly string[];
+
+export const STEPPER_MARKER_SHAPES = [
+  'circle',
+  'pill',
+  'square',
+] as const satisfies readonly string[];
+
 export type StepperOrientation = (typeof STEPPER_ORIENTATIONS)[number];
+export type StepperSize = (typeof STEPPER_SIZES)[number];
+export type StepperMarkerShape = (typeof STEPPER_MARKER_SHAPES)[number];
 
 export type StepperStepState = 'complete' | 'current' | 'upcoming';

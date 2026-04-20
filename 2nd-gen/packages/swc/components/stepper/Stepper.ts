@@ -44,6 +44,7 @@ export class Stepper extends StepperBase {
   protected override render(): TemplateResult {
     const count = this.normalizedTotalSteps;
     const stepNumbers = Array.from({ length: count }, (_, index) => index + 1);
+    const markerShapeClass = `swc-Stepper--shape${this.markerShape.slice(0, 1).toUpperCase()}${this.markerShape.slice(1)}`;
 
     return html`
       <ol
@@ -51,6 +52,10 @@ export class Stepper extends StepperBase {
           ['swc-Stepper']: true,
           ['swc-Stepper--vertical']: this.orientation === 'vertical',
           ['swc-Stepper--horizontal']: this.orientation === 'horizontal',
+          [`swc-Stepper--size${this.size.toUpperCase()}`]: this.size != null,
+          [markerShapeClass]: this.markerShape != null,
+          ['swc-Stepper--hide-labels']: this.hideLabels,
+          ['swc-Stepper--hide-connectors']: this.hideConnectors,
         })}
       >
         ${repeat(
@@ -70,12 +75,16 @@ export class Stepper extends StepperBase {
                 )}
               >
                 <span class="swc-Stepper-marker" aria-hidden="true">
-                  ${state === 'complete' ? '✓' : step}
+                  ${state === 'complete' ? this.completedIcon : step}
                 </span>
-                <span class="swc-Stepper-step-label">
-                  ${this.getStepLabel(step)}
-                </span>
-                ${step < count
+                ${this.hideLabels
+                  ? null
+                  : html`
+                      <span class="swc-Stepper-step-label">
+                        ${this.getStepLabel(step)}
+                      </span>
+                    `}
+                ${step < count && !this.hideConnectors
                   ? html`
                       <span
                         class="swc-Stepper-connector"
